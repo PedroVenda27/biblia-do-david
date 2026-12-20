@@ -80,11 +80,32 @@
     border-radius: 3px 10px 10px 3px;
     box-shadow: 0 20px 50px rgba(0,0,0,.6);
   }
-  .bloco-papel {
-    position: absolute; inset: 6px 8px 6px 0;
-    background: repeating-linear-gradient(0deg, var(--papel) 0 2px, var(--papel-escuro) 2px 3px);
-    border-radius: 0 6px 6px 0;
+  /* contracapa: couro com letras douradas */
+  .contracapa {
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(255,255,255,.07), transparent 50%),
+      repeating-radial-gradient(circle at 60% 60%, rgba(0,0,0,.05) 0 2px, transparent 2px 5px),
+      linear-gradient(225deg, #5e2a1b, var(--couro) 50%, #351409);
+    display: flex; align-items: center; justify-content: center;
   }
+  .contra-moldura {
+    position: absolute; inset: 7%;
+    border: 2px solid var(--ouro); outline: 1px solid rgba(217,180,90,.5); outline-offset: 5px;
+    border-radius: 4px;
+  }
+  .contra-texto {
+    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+    font-family: "Cinzel", serif; font-weight: 700; color: var(--ouro);
+    text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  }
+  .contra-texto > span {
+    background: linear-gradient(180deg, var(--ouro-claro), var(--ouro) 55%, #9b7428);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .contra-pre { font-size: calc(var(--w) * .05); letter-spacing: .25em; }
+  .contra-nome { font-family: "Cinzel Decorative", serif; font-size: calc(var(--w) * .11); line-height: 1.1; }
+  .contra-amen { font-size: calc(var(--w) * .075); margin-top: 10%; letter-spacing: .1em; }
+  .contra-texto > .contra-cruz { font-size: calc(var(--w) * .09); margin-top: 8%; filter: drop-shadow(0 0 6px rgba(243,220,149,.5)); }
 
   .folha {
     position: absolute; inset: 0;
@@ -224,9 +245,10 @@
   .pagina.quem .orn { color: var(--ouro); letter-spacing: .5em; font-size: calc(var(--w) * .035); margin: 3% 0 0 .5em; }
   .pagina.quem .quem-corpo {
     flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .7em;
-    font-size: calc(var(--w) * .041); line-height: 1.38; text-align: left; gap: .55em;
+    font-size: calc(var(--w) * .041); line-height: 1.38; gap: .55em;
+    text-align: justify; text-align-last: center; hyphens: auto; -webkit-hyphens: auto;
   }
-  .pagina.quem .assinatura { text-align: right; font-style: italic; margin-top: .3em; }
+  .pagina.quem .assinatura { text-align: center; font-style: italic; margin-top: .3em; }
   .pagina.quem .assinatura span { font-family: "Cinzel Decorative", serif; font-style: normal; color: var(--vermelho); font-size: 1.35em; }
   .pagina.quem .quem-corpo strong { font-weight: 600; color: var(--vermelho); }
 
@@ -325,7 +347,7 @@
 
   <div class="cena">
     <div class="livro" id="livro">
-      <div class="contracapa"><div class="bloco-papel"></div></div>
+      <div class="contracapa"><div class="contra-moldura"></div><div class="contra-texto"><span class="contra-pre">Palavra do</span><span class="contra-nome">David</span><span class="contra-amen">Ámen.</span><span class="contra-cruz">✠</span></div></div>
       <!-- as folhas são criadas pelo script -->
     </div>
   </div>
@@ -398,7 +420,6 @@
       </div>
       <div class="rodape">Aveiro · MMXXVI</div>` });
   VERSICULOS.forEach((_, i) => faces.push({ cls: "pagina", html: paginaVersiculo(i) }));
-  faces.push({ cls: "pagina especial fim", html: `<p>Palavra do ${esc(LIVRO)}.</p><h2>Ámen.</h2><div class="fim-orn">✠</div>` });
   if (faces.length % 2) faces.push({ cls: "pagina especial", html: `<p>✦</p>` });
 
   const folhas = [];
@@ -424,7 +445,7 @@
       const z = virada ? i + 1 : total - i;
       setTimeout(() => (folha.style.zIndex = z), 450);
     });
-    livro.classList.toggle("aberto", atual > 0 && atual < total);
+    livro.classList.toggle("aberto", atual > 0);
     btnAnt.disabled = atual === 0;
     btnSeg.disabled = atual === total;
     contador.textContent = atual === 0 ? "Capa" : atual === total ? "Fim" : `Página ${atual} de ${total - 1}`;
