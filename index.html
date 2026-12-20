@@ -306,10 +306,24 @@
     .folha, .livro { transition-duration: .01s; }
     .livro, .luz, .brilho { animation: none; }
   }
+  /* botão da música */
+  .musica {
+    position: fixed; top: 14px; right: 14px; z-index: 50;
+    font: 600 14px "Cinzel", serif; letter-spacing: .08em; color: var(--ouro-claro);
+    background: rgba(74,31,20,.8); border: 1px solid var(--ouro);
+    min-height: 44px; padding: 0 16px; border-radius: 30px; cursor: pointer;
+    transition: background .2s;
+  }
+  .musica:hover { background: rgba(142,27,20,.85); }
+  .musica:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+  .musica[aria-pressed="true"] .nota { display: inline-block; animation: pulsar 1.6s ease-in-out infinite; }
+  @keyframes pulsar { 50% { transform: translateY(-2px); opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .musica .nota { animation: none !important; } }
 </style>
 </head>
 <body>
   <div class="luz"></div>
+  <button class="musica" id="musica" type="button" aria-pressed="false"><span class="nota">♪</span> <span id="musica-txt">Música</span></button>
 
   <div class="cena">
     <div class="livro" id="livro">
@@ -438,6 +452,130 @@
 
   folhas.forEach((folha, i) => (folha.style.zIndex = total - i));
   atualizar();
+</script>
+<script>
+/* ============================================================
+   MÚSICA ANGELICAL: coro e sinos gerados pelo browser (Web Audio),
+   sem ficheiros de áudio. Começa no primeiro clique na página;
+   o botão no canto liga e desliga.
+   ============================================================ */
+{
+  const btn = document.getElementById("musica");
+  const txt = document.getElementById("musica-txt");
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const CHAVE = "biblia-david-musica";
+  // Ré maior: D, Bm, G, A (notas MIDI)
+  const ACORDES = [[62, 66, 69, 74], [59, 62, 66, 71], [55, 59, 62, 67], [57, 61, 64, 69]];
+  const DUR = 4.5;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  let ctx = null, master = null, timer = null, passo = 0, ligada = false;
+
+  let preferencia = null;
+  try { preferencia = localStorage.getItem(CHAVE); } catch {}
+
+  function preparar() {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0;
+    // reverberação de catedral: ruído com decaimento longo
+    const len = ctx.sampleRate * 5, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2;
+    }
+    const rev = ctx.createConvolver(); rev.buffer = buf;
+    const seco = ctx.createGain(); seco.gain.value = 0.3;
+    const molhado = ctx.createGain(); molhado.gain.value = 1;
+    master.connect(seco).connect(ctx.destination);
+    master.connect(rev).connect(molhado).connect(ctx.destination);
+  }
+
+  function voz(freq, t, det) { // um "aah" do coro
+    const o = ctx.createOscillator(); o.type = "sawtooth";
+    o.frequency.value = freq; o.detune.value = det + (Math.random() * 6 - 3);
+    const vib = ctx.createOscillator(), vibG = ctx.createGain();
+    vib.frequency.value = 4.5 + Math.random(); vibG.gain.value = 4;
+    vib.connect(vibG).connect(o.detune);
+    const f1 = ctx.createBiquadFilter(); f1.type = "lowpass"; f1.frequency.value = 1000; f1.Q.value = 0.8;
+    const f2 = ctx.createBiquadFilter(); f2.type = "peaking"; f2.frequency.value = 750; f2.gain.value = 6; f2.Q.value = 1.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.022, t + 1.6);
+    g.gain.setValueAtTime(0.022, t + DUR - 0.6);
+    g.gain.linearRampToValueAtTime(0, t + DUR + 1.4);
+    o.connect(f1).connect(f2).connect(g).connect(master);
+    o.start(t); vib.start(t); o.stop(t + DUR + 1.5); vib.stop(t + DUR + 1.5);
+  }
+
+  function sino(freq, t) {
+    const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+    const o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = freq * 2.01;
+    const g = ctx.createGain(), g2 = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+    g2.gain.value = 0.25;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t + 3.1); o2.stop(t + 3.1);
+  }
+
+  function acorde() {
+    const t = ctx.currentTime + 0.05, notas = ACORDES[passo % ACORDES.length];
+    notas.forEach(m => { voz(hz(m), t, -7); voz(hz(m), t, 7); });
+    voz(hz(notas[0] - 12), t, 0);
+    // sinos: arpejo suave uma oitava acima
+    [0, 1, 2, 3].forEach(k => { if (Math.random() < 0.8) sino(hz(notas[(k + passo) % 4] + 12), t + 0.4 + k * 0.95); });
+    passo++;
+    timer = setTimeout(acorde, DUR * 1000);
+  }
+
+  function mostrar() {
+    btn.setAttribute("aria-pressed", String(ligada));
+    txt.textContent = ligada ? "Música: ligada" : "Música: desligada";
+  }
+
+  function ligar() {
+    if (!AC) return;
+    try {
+      if (!ctx) preparar();
+      ctx.resume();
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 2.5);
+      if (!timer) acorde();
+      ligada = true;
+    } catch { ligada = false; }
+    mostrar();
+  }
+
+  function desligar() {
+    ligada = false;
+    if (ctx) {
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
+    }
+    clearTimeout(timer); timer = null;
+    mostrar();
+  }
+
+  btn.addEventListener("click", () => {
+    ligada ? desligar() : ligar();
+    try { localStorage.setItem(CHAVE, ligada ? "ligada" : "desligada"); } catch {}
+  });
+
+  // começa sozinha no primeiro clique ou tecla, a não ser que a pessoa a tenha desligado antes
+  function primeiro(e) {
+    if (e.target === btn || btn.contains(e.target)) return;
+    removeEventListener("pointerdown", primeiro, true);
+    removeEventListener("keydown", primeiro, true);
+    if (preferencia !== "desligada" && !ligada) ligar();
+  }
+  addEventListener("pointerdown", primeiro, true);
+  addEventListener("keydown", primeiro, true);
+
+  if (!AC) btn.hidden = true;
+  mostrar();
+}
 </script>
 </body>
 </html>
