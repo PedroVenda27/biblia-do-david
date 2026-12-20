@@ -403,13 +403,16 @@
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
+  // número romano: 1 → I, 4 → IV, 14 → XIV
+  const romano = n => [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]
+    .reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, "");
   function paginaVersiculo(i) {
-    const cap = Math.floor(i / 3) + 1, ver = (i % 3) + 1;
+
     const frase = VERSICULOS[i];
     const vazio = /^Escreve aqui/.test(frase);
     return `
       <div class="cabecalho">A Bíblia do ${esc(LIVRO)}</div>
-      <div class="capitulo">${esc(LIVRO)} ${cap}:${ver}</div>
+      <div class="capitulo">${esc(LIVRO)} ${romano(i + 1)}</div>
       <div class="texto"><p class="${vazio ? "vazio" : ""}">“${esc(String(frase).trim().replace(/^["“”«»]+|["“”«»]+$/g, ""))}”</p></div>
       <div class="rodape">— ${i + 1} —</div>`;
   }
