@@ -219,17 +219,15 @@
   .pagina.quem { text-align: center; }
   .pagina.quem h2 {
     font-family: "Cinzel Decorative", serif; color: var(--vermelho);
-    font-size: calc(var(--w) * .075); line-height: 1.15; margin-top: 8%;
+    font-size: calc(var(--w) * .068); line-height: 1.15; margin-top: 5%;
   }
   .pagina.quem .orn { color: var(--ouro); letter-spacing: .5em; font-size: calc(var(--w) * .035); margin: 3% 0 0 .5em; }
   .pagina.quem .quem-corpo {
     flex: 1; display: flex; flex-direction: column; justify-content: center; gap: .7em;
-    font-size: calc(var(--w) * .047); line-height: 1.45; text-align: left;
+    font-size: calc(var(--w) * .041); line-height: 1.38; text-align: left; gap: .55em;
   }
-  .pagina.quem .quem-corpo p:first-child::first-letter {
-    float: left; font-family: "Cinzel Decorative", serif; color: var(--vermelho);
-    font-size: 2.6em; line-height: .85; padding: .06em .08em 0 0;
-  }
+  .pagina.quem .assinatura { text-align: right; font-style: italic; margin-top: .3em; }
+  .pagina.quem .assinatura span { font-family: "Cinzel Decorative", serif; font-style: normal; color: var(--vermelho); font-size: 1.35em; }
   .pagina.quem .quem-corpo strong { font-weight: 600; color: var(--vermelho); }
 
   /* ---------- PÁGINAS ---------- */
@@ -392,8 +390,11 @@
       <h2>Livro de ${esc(LIVRO)}</h2>
       <div class="orn">✦✦✦</div>
       <div class="quem-corpo">
-        <p>No princípio era o ${esc(LIVRO)}: <strong>caloiro de CT na Universidade de Aveiro</strong>.</p>
-        <p>Ainda não tinha diploma, mas já tinha palavras. Estas são as que os fiéis recolheram para que nunca se percam.</p>
+        <p>Olá, eu sou o ${esc(LIVRO)}. No início era apenas um simples <strong>caloiro de CT na Universidade de Aveiro</strong>.</p>
+        <p>Ainda não conhecia muito bem a malta, mas as minhas palavras já eram impactantes.</p>
+        <p>Estas são algumas das palavras que os meus fiéis reuniram. Leiam-nas e interiorizem-nas com atenção.</p>
+        <p>Boa sorte na vossa caminhada.</p>
+        <p class="assinatura">O vosso deus superior divino,<br><span>${esc(LIVRO)}</span></p>
       </div>
       <div class="rodape">Aveiro · MMXXVI</div>` });
   VERSICULOS.forEach((_, i) => faces.push({ cls: "pagina", html: paginaVersiculo(i) }));
