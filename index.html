@@ -279,6 +279,8 @@
     font-size: calc(var(--w) * .085); line-height: 1.2;
   }
   .pagina.especial p { margin-top: 8%; font-size: calc(var(--w) * .05); font-style: italic; }
+  .pagina.fim p { margin: 0 0 6%; font-family: "Cinzel", serif; font-style: normal; font-weight: 700; font-size: calc(var(--w) * .06); color: var(--tinta); }
+  .pagina.fim .fim-orn { margin-top: 8%; color: var(--ouro); font-size: calc(var(--w) * .07); }
 
   /* ---------- CONTROLOS ---------- */
   .controlos {
@@ -381,7 +383,7 @@
       </div>
       <div class="rodape">Aveiro · MMXXVI</div>` });
   VERSICULOS.forEach((_, i) => faces.push({ cls: "pagina", html: paginaVersiculo(i) }));
-  faces.push({ cls: "pagina especial", html: `<h2>Ámen</h2><p>Aqui termina a palavra.</p>` });
+  faces.push({ cls: "pagina especial fim", html: `<p>Palavra do ${esc(LIVRO)}.</p><h2>Ámen.</h2><div class="fim-orn">✠</div>` });
   if (faces.length % 2) faces.push({ cls: "pagina especial", html: `<p>✦</p>` });
 
   const folhas = [];
